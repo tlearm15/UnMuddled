@@ -1,4 +1,5 @@
 ﻿using GroupProject.Models;
+using GroupProject.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GroupProject.ViewModels;
@@ -13,12 +14,16 @@ namespace GroupProject.Controllers
         //DMQ - making the dbcontext a read-only property
         private readonly UnMuddledDbContext _dbContext;
         //private readonly UserManager<User> _userManager;
+        // JM: Geocode service for converting location strings to coordinates
+        private readonly IGeocodeService _geocodeService;
 
         //DMQ - Dependency Injection for the database context
-        public LocationController(UnMuddledDbContext dbContext)
+        // JM: Dependency Injection for the geocode service
+        public LocationController(UnMuddledDbContext dbContext, IGeocodeService geocodeService)
         {
             _dbContext = dbContext;
             //_userManager = _userManager;
+            _geocodeService = geocodeService;
         }
 
         /// <summary>
@@ -97,10 +102,30 @@ namespace GroupProject.Controllers
             // JM: Otherwise checks user searched by entering town or postcode
             else if (!string.IsNullOrWhiteSpace(model.LocationSearch))
             {
-                //JM: Pass locationsQuery to helper method to find locations with town name or postcode
-                model.Locations = await GetLocationsBySearchAsync(
-                    locationsQuery, 
-                    model.LocationSearch);
+                //JM FIX: Add validation for postcode or town input AND find locations by coordinates instead of just searching by town/postcode string.
+                
+                // JM: Pass user input to geocode service to get coordinates
+                var coordinates = await _geocodeService.GeocodeLocationAsync(model.LocationSearch);
+                // JM: If coordinates were found, pass them to helper method to find nearest recycling locations
+                if (coordinates.HasValue)
+                {
+                    model.Locations = await GetLocationsByCoordinatesAsync(
+                        locationsQuery,
+                        coordinates.Value.Latitude,
+                        coordinates.Value.Longitude);
+                }
+                // JM: If coordinates were not found, return an error message
+                else
+                {
+                    ModelState.AddModelError(nameof(model.LocationSearch), "Could not find coordinates for the entered location. Please check your input and try again.");
+                }
+                // JM: Need to implement a fallback/error message if geocoding fails or returns no results, so user can try again with a different location.
+                
+                
+                // //JM: Pass locationsQuery to helper method to find locations with town name or postcode
+                // model.Locations = await GetLocationsBySearchAsync(
+                //     locationsQuery, 
+                //     model.LocationSearch);
             }
             else //JM: If user didn't select a location, return an error message
             {
