@@ -64,7 +64,7 @@ builder.Services.AddHttpClient("PostcodesIo", client =>
 builder.Services.AddHttpClient("Nominatim", client =>
 {
     client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("UnMuddledRecyclingApp/1.0");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("UnMuddledRecyclingApp/1.0 (admin@unmuddled.co.uk)");
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 

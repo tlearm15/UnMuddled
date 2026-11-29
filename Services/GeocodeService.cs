@@ -39,6 +39,12 @@ public interface IGeocodeService
     /// <returns>The geocode coordinates, or null if not found.</returns>
     Task<GeocodeCoordinates?> GetCoordinatesFromPostcodeAsync(string postcode, CancellationToken cancellationToken = default);
     
+    /// <summary>
+    /// JM: Gets the geocode coordinates for a given town or city name in the UK. This method uses the Nominatim API to look up the location.
+    /// </summary>
+    /// <param name="town"> The name of the town or city. </param>
+    /// <param name="cancellationToken"> A token to cancel the operation. </param>
+    /// <returns>The geocode coordinates, or null if not found.</returns>
     Task<GeocodeCoordinates?> GetCoordinatesFromTownAsync(string town, CancellationToken cancellationToken = default);
 }
 
@@ -103,6 +109,7 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
         // jm: if it doesn't match a postcode or if no coordinates were found, attempt to geocode the location as a town/city
         return await GetCoordinatesFromTownAsync(locationTrimmed, cancellationToken);
     }
+    
 
     public async Task<GeocodeCoordinates?> GetCoordinatesFromPostcodeAsync(string postcode, CancellationToken cancellationToken = default)
     {
@@ -148,9 +155,45 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
         return null;
     }
 
-    public Task<GeocodeCoordinates?> GetCoordinatesFromTownAsync(string town, CancellationToken cancellationToken = default)
+   
+    public async Task<GeocodeCoordinates?> GetCoordinatesFromTownAsync(string town, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        // jm: check if the town is null or empty, and return null if it is
+        if (string.IsNullOrEmpty(town))
+        {
+            return await Task.FromResult<GeocodeCoordinates?>(null);
+        }
+
+        
+        string encodedTown = Uri.EscapeDataString(town.Trim());
+        string endpoint = $"https://nominatim.openstreetmap.org/search?q={encodedTown}&countrycodes=gb&format=json&limit=1";
+        
+        using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+        request.Headers.UserAgent.ParseAdd("UnMuddledRecyclingApp/1.0 (admin@unmuddled.com)");
+        request.Headers.Accept.ParseAdd("application/json");
+
+        using var response = await httpClient.SendAsync(request, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        
+        var results = await response.Content.ReadFromJsonAsync<List<NominatimResult>>(cancellationToken: cancellationToken);
+        
+        var firstResult = results is { Count: > 0 } ? results[0] : null;
+        if (firstResult is null)
+        {
+            return null;
+        }
+
+        if (double.TryParse(firstResult.Lat, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat) &&
+            double.TryParse(firstResult.Lon, NumberStyles.Float, CultureInfo.InvariantCulture, out double lng) &&
+            IsValidCoordinate(lat, lng))
+        {
+            return new GeocodeCoordinates(lat, lng);
+        }
+
+        return null;
     }
 
     // jm: helper method to validate if the latitude and longitude are within valid ranges
