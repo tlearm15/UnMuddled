@@ -273,6 +273,24 @@ p {
     color: #382B38;
     text-decoration: none;
 }
+.btnpurple-transparent {
+    background-color: transparent;
+    border: solid 2px;
+    border-color: #382B38;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    height: 30px;
+    width: 350px;
+    margin-top: 10px;
+    padding-inline: 10px;
+    color: #382B38;
+    text-decoration: none;
+    height: auto;
+    width: auto;
+}
+
 
 .linegreen {
     height: 3px;
