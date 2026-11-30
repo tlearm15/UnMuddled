@@ -171,7 +171,7 @@ public class RequestController(UnMuddledDbContext dbCtx, IStorageService storage
         {
             ItemName = request.ItemName,
             CategoryID = request.CategoryID,
-            Description = "Created from approved user request.",
+            Description = request.RecyclingLocations,
             RoomTag = request.RoomTag,
             DateAdded = DateTime.UtcNow
         };
