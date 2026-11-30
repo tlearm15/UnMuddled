@@ -27,27 +27,29 @@
 </style>
 
 <main class="layout">
-    <div class="row align-items-center">
-        <div class="col-md-3 text-center mb-3">
-            <img src="~/images/snail.png" class="mascot img-fluid" alt="Toaster Snail Mascot" style="max-height: 150px; width: auto; margin:30px;"/>
-        </div>
-        <div class="col-md-8 text-center text-md-center">
-            <h1 class="subtitlepurple">Where to Recycle</h1>
-            <p> Not sure where to recycle your item? Use our recycling locator </p>
-            <a asp-controller="Item" asp-action="Index" class="btnpurple btn-lg"> How to Recycle</a>
+    <div class="cardpurple">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center mb-3">
+                <img src="~/images/snail.png" class="mascot img-fluid" alt="Toaster Snail Mascot" style="max-height: 150px; width: auto; margin:30px;"/>
+            </div>
+            <div class="col-md-8 text-center text-md-center">
+                <h1 class="subtitlepurple">Where to Recycle</h1>
+                <p> Not sure where to recycle your item? Use our recycling locator </p>
+                <a asp-controller="Item" asp-action="Index" class="btnpurple btn-lg"> How to Recycle</a>
+            </div>
         </div>
     </div>
     <div class="container-fluid">
         <div class="row g-2">
             <div class="col-md-4 mb-4">
                 <div class="carddustygreen p-4">
-                    <h5>Search</h5>
+                    <h5>Search for Recycling Locations</h5>
 
                     <form asp-action="Index" method="post" id="searchForm">
                         <div class="fw-bold text-decoration-underline smalltextpurple"></div>
                         @* jm: item selection *@
                         <div class="purple-select mb-2">
-                            <label asp-for="SelectedItemId" class="form-label">Select the Item you'd like to Recycle </label>
+                            <label asp-for="SelectedItemId" class="form-label">Select an Item </label>
                             <select asp-for="SelectedItemId" asp-items="Model.Items" class="form-select">
                                 <option value=""> Select an Item </option>
                             </select>
