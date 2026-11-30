@@ -44,7 +44,7 @@
                     <h5>Search</h5>
 
                     <form asp-action="Index" method="post" id="searchForm">
-                        <div asp-validation-summary="ModelOnly" class="fw-bold text-decoration-underline smalltextpurple"></div>
+                        <div class="fw-bold text-decoration-underline smalltextpurple"></div>
                         @* jm: item selection *@
                         <div class="purple-select mb-2">
                             <label asp-for="SelectedItemId" class="form-label">Select the Item you'd like to Recycle </label>
@@ -114,6 +114,11 @@
                 @* JM: Map notice will display warning message above map / list view *@
                 <div id="mapNotice" class="alert alert-dark mb-2 d-none" role="alert"></div>
 
+                @if (ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-dark mb-3" role="alert"></div>
+                }
+                
                 @* JM: Map View (Default) *@
                 <div id="mapViewContainer">
                     <div class="card">
@@ -147,7 +152,7 @@
                         }
                         else
                         {
-                            <p>No recycling locations to display yet. Select an item or location to search to see results.</p>
+                            <p>No recycling locations to display.</p>
                         }
                     </section>
                 </div>
