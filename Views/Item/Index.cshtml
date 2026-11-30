@@ -142,3 +142,31 @@
     </div>
 
 </div>
+
+@*m javascript for switcjng bweetween lsit view and card view *@
+<script>
+    function toggleCatalogueView(viewType) {
+        const cardContainer = document.getElementById('cardViewContainer');
+        const listContainer = document.getElementById('listViewContainer');
+        const btnCard = document.getElementById('btnCardView');
+        const btnList = document.getElementById('btnListView');
+
+        if (viewType === 'list') {
+            cardContainer.classList.add('d-none');
+            listContainer.classList.remove('d-none');
+
+            btnList.classList.remove('btnpurple-transparent');
+            btnList.classList.add('btnpurple');
+            btnCard.classList.remove('btnpurple');
+            btnCard.classList.add('btnpurple-transparent');
+        } else {
+            listContainer.classList.add('d-none');
+            cardContainer.classList.remove('d-none');
+
+            btnCard.classList.remove('btnpurple-transparent');
+            btnCard.classList.add('btnpurple');
+            btnList.classList.remove('btnpurple');
+            btnList.classList.add('btnpurple-transparent');
+        }
+    }
+</script>
