@@ -114,7 +114,6 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
     public async Task<GeocodeCoordinates?> GetCoordinatesFromPostcodeAsync(string postcode, CancellationToken cancellationToken = default)
     {
         // jm: check if the postcode is null or empty, and return null if it is
-        // (Will change this in future to throw a custom exception for better error handling)
         if (string.IsNullOrEmpty(postcode))
         {
             return null;
@@ -131,9 +130,9 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
         // jm: make the HTTP GET request to the postcode lookup URL
         using HttpResponseMessage response = await httpClient.GetAsync(endpoint, cancellationToken);
         
-        // jm: if the response status code is 404 (Not Found), return null to indicate that the postcode was not found
-        // (will change this in future to throw a custom exception for better error handling)
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        
+        // jm: if the response status code is 404 (Not Found) or 400 (Bad Request), return null to indicate that the postcode was not found
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
             return null;
         }
@@ -151,7 +150,6 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
         }
 
         // jm: if the payload is null or does not contain valid coordinates, return null
-        // (Will change this in future to throw a custom exception for better error handling)
         return null;
     }
 
@@ -164,35 +162,45 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
             return await Task.FromResult<GeocodeCoordinates?>(null);
         }
 
-        
+        // jm: encode the town name for use in a URL query string
         string encodedTown = Uri.EscapeDataString(town.Trim());
+        // jm: construct the Nominatim API endpoint URL for searching the town in the UK, limiting results to 1 and requesting JSON format
         string endpoint = $"https://nominatim.openstreetmap.org/search?q={encodedTown}&countrycodes=gb&format=json&limit=1";
         
+        // jm: create an HTTP GET request to the Nominatim API endpoint, setting the User-Agent and Accept headers as required by the API
         using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
         request.Headers.UserAgent.ParseAdd("UnMuddledRecyclingApp/1.0 (admin@unmuddled.com)");
         request.Headers.Accept.ParseAdd("application/json");
 
+        // jm: send the HTTP request and get the response
         using var response = await httpClient.SendAsync(request, cancellationToken);
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        
+        // jm: if the response status code is 404 (Not Found) or 400 (Bad Request), return null to indicate that the town was not found
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
             return null;
         }
         
+        // jm: results from Nominatim API are returned as a JSON array, so we read the response content and deserialize it into a list of NominatimResult objects
         var results = await response.Content.ReadFromJsonAsync<List<NominatimResult>>(cancellationToken: cancellationToken);
         
+        // jm: check if the results list is not null and contains at least one result, and get the first result
         var firstResult = results is { Count: > 0 } ? results[0] : null;
+        // jm: if the first result is null, return null to indicate that no valid coordinates were found
         if (firstResult is null)
         {
             return null;
         }
 
+        // jm: attempt to parse the latitude and longitude from the first result, and check if they are valid coordinates
         if (double.TryParse(firstResult.Lat, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat) &&
             double.TryParse(firstResult.Lon, NumberStyles.Float, CultureInfo.InvariantCulture, out double lng) &&
             IsValidCoordinate(lat, lng))
         {
-            return new GeocodeCoordinates(lat, lng);
+            return new GeocodeCoordinates(lat, lng); // jm: return the valid coordinates as a GeocodeCoordinates object
         }
 
+        // jm: if the latitude and longitude could not be parsed or are not valid, return null to indicate that no valid coordinates were found
         return null;
     }
 
