@@ -47,15 +47,39 @@
                         <dd class="mb-0">@Model.Status</dd>
                     </div>
 
-                    <div class="col-12 d-flex justify-content-center gap-2 mb-0">
+                    <div class="col-12 d-flex justify-content-center gap-2 mb-3">
                         <dt class="mb-0">@Html.DisplayNameFor(m => m.SubmittedOn)</dt>
                         <dd class="mb-0">@Model.SubmittedOn.ToLocalTime().ToShortDateString()</dd>
                     </div>
                     
+                    @* jm: request item image display, if image exists, show it, otherwise show "No image available" *@
+                    <div class="col-12 d-flex justify-content-center mb-0">
+                        <div class="text-center rounded bg-white p-3">
+                            <h6 class="fw-bold">Photos</h6>
 
-                    
-                    
-                    
+                            @* jm: Checks if the request has any images and displays. 
+                                       If no images are available, it shows a message. *@
+                            @if (Model.Images != null && Model.Images.Any())
+                            {
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    @foreach (var image in Model.Images)
+                                    {
+                                        <div class="image-container" style="width: 150px; height: 150px; overflow: hidden; border: 1px solid #5A465C; border-radius: 5px;">
+                                            <img src="@image.ImageURL" alt="Request Image"
+                                                 class="img-fluid p-1"
+                                                 style="width: 100%; 
+                                                 height: 100%; 
+                                                 object-fit: cover;"/>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="p-2">No image available</p>
+                            }
+                        </div>
+                    </div>
                 </dl>
 
                 
