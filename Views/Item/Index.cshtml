@@ -32,13 +32,33 @@
 
 @*m view toggle buttons for switching between card view and list view *@
 <div class="container-fluid mt-4 px-0" style="max-width: 1200px; margin: 0 auto;">
-    <div class="d-flex justify-content-end align-items-center gap-2 px-3">
-        <button type="button" id="btnCardView" class="btnpurple px-3" onclick="toggleCatalogueView('card')">
-            Card View
-        </button>
-        <button type="button" id="btnListView" class="btnpurple-transparent px-3" onclick="toggleCatalogueView('list')">
-            List View
-        </button>
+    
+    
+    <div class="d-flex align-items-center justify-content-between gap-2 px-3">
+        <div class="col-md-6 justify-content-start justify-content-center">
+            @* jm: text search input to filter items by name *@
+            <label for="searchTerm" class="col-form-label fw-bold">How to Recycle</label>
+            <input type="text"
+                   id="searchTerm"
+                   class="form-control"
+                   value="@ViewData["SearchTerm"]"
+                   placeholder="Search by item name or description...">
+            </input>
+        </div>
+        <div class="col-md-4 justify-content-end ">
+            <button type="button" id="btnCardView" class="btnpurple px-3" onclick="toggleCatalogueView('card')">
+                Card View
+            </button>
+            <button type="button" id="btnListView" class="btnpurple-transparent px-3" onclick="toggleCatalogueView('list')">
+                List View
+            </button>
+        </div>
+        @* jm: temp placement for reset filters button, will be moved to the left side of the search input in the future *@
+        <div class="col-md-2 justify-content-end">
+            <button type="button" id="resetFiltersBtn" class="btn btn-light">
+                Clear Filters
+            </button>
+        </div>
     </div>
 </div>
 
@@ -60,7 +80,10 @@
                 var firstImage = item.Images?.FirstOrDefault(img => img.IsPrimary)
                 ?? item.Images?.FirstOrDefault();
 
-                <div class="col-lg-4 col-md-6 mb-3">
+                <div class="col-lg-4 col-md-6 mb-3 item-filterable" 
+                     @* --- jm data attributes for item filtering --- *@
+                     @* jm search data attribute for filtering items by name and description *@
+                     data-search="@($"{item.ItemName} {item.Description}".ToLowerInvariant())"> 
 
                     <div class="item-card" style="width:300px;">
 
@@ -102,6 +125,9 @@
 
                 </div>
             }
+            <div id="emptyState" class="col-12 text-center mt-5 d-none">
+                <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
+            </div>
         }
 
     </div>
@@ -119,7 +145,10 @@
             <div class="list-group gap-2">
                 @foreach (var item in Model)
                 {
-                    <div class="item-card d-flex flex-column flex-md-row align-items-md-center justify-content-between p-3 w-100">
+                    <div class="item-card d-flex flex-column flex-md-row align-items-md-center justify-content-between p-3 w-100 item-filterable"
+                         @* --- jm data attributes for item filtering --- *@
+                         @* jm search data attribute for filtering items by name and description *@
+                         data-search="@($"{item.ItemName} {item.Description}".ToLowerInvariant())">
 
                         <div class="mb-2 mb-md-0">
                             <h5 class="item-card-title mb-0">@item.ItemName</h5>
@@ -138,13 +167,19 @@
                     </div>
                 }
             </div>
+            
+            
+            <div id="emptyState" class="col-12 text-center mt-5 d-none">
+                <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
+            </div>
         }
     </div>
 
 </div>
 
-@*m javascript for switcjng bweetween lsit view and card view *@
+
 <script>
+    @*m javascript for switcjng bweetween lsit view and card view *@
     function toggleCatalogueView(viewType) {
         const cardContainer = document.getElementById('cardViewContainer');
         const listContainer = document.getElementById('listViewContainer');
@@ -169,4 +204,70 @@
             btnList.classList.add('btnpurple-transparent');
         }
     }
+
+    @* ---- jm javascript for filtering items ---- *@
+
+    // jm
+    /// <summary>
+    /// Updates the visibility of an item based on its data-hide-search attribute.
+    /// </summary>
+    /// <param name="item">The item to update.</param>
+    function updateVisibility(item) {
+        item.classList.toggle('d-none', item.dataset.hideSearch === 'true');
+    }
+    
+    //jm
+    /// <summary>
+    /// Updates the visibility of the empty state based on the number of visible items.
+    /// </summary>
+    function UpdateEmptyState(){
+        const emptyState = document.getElementById('emptyState');
+        if (!emptyState) return; // jm: exit if empty state element is not found
+
+        // jm: count the number of visible items in the card view container & toggles empty state visibility based on num of visible items
+        const visibleCards = document.querySelectorAll('#cardViewContainer .item-filterable:not(.d-none)');
+        emptyState.classList.toggle('d-none', visibleCards.length > 0);
+    }
+    
+    //jm
+    /// <summary>
+    /// Filters items based on the search term entered in the search input.
+    /// </summary>
+    function filterBySearch() {
+        const term = document.getElementById('searchTerm').value.trim().toLowerCase();
+        
+        // jm: loop through all filterable items and update their visibility based on the search term
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            const text = item.dataset.search || '';
+            item.dataset.hideSearch = (term && !text.includes(term)) ? 'true' : 'false';
+            updateVisibility(item); 
+        });
+        UpdateEmptyState(); 
+    }
+    
+    /// <summary>
+    /// Resets the search input and shows all items.
+    /// </summary>
+    function resetFilters() {
+        document.getElementById('searchTerm').value = '';
+        
+        // jm: loop through all filterable items and reset their visibility
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            item.dataset.hideSearch = 'false';
+            item.classList.remove('d-none');
+        });
+        
+        UpdateEmptyState();
+    }
+    
+    // jm: initialize event listeners after the DOM content is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchTerm'); // jm: search input element
+        const resetButton = document.getElementById('resetFiltersBtn'); // jm: reset button element
+
+        searchInput?.addEventListener('input', filterBySearch); // jm: filter items on input change
+        resetButton?.addEventListener('click', resetFilters); // jm: reset filters on button click
+
+        if (searchInput?.value) filterBySearch(); // jm: apply initial filter if search input has a value
+    });
 </script>
