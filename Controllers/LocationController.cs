@@ -122,7 +122,7 @@ namespace GroupProject.Controllers
                     else // JM: If no coordinates were found, return error message to user
                     {
                         ModelState.AddModelError( string.Empty,
-                            $"We couldn't find a nearby recycling location for \"{model.LocationSearch}\".");
+                            $"We couldn't locate recycling locations for \"{model.LocationSearch}\". Please enter a valid UK town or postcode.");
                         model.Items = await GetItemsListAsync();
                         return View(model);
                     }
