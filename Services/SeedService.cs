@@ -1,6 +1,7 @@
 ﻿using GroupProject.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+
 //WM - Adding entity framework core for database ops
 
 namespace GroupProject.Services
@@ -208,7 +209,7 @@ namespace GroupProject.Services
                 {
                     item1 = new Item
                     {
-                        ItemName = "Broken Toaster",
+                        ItemName = "Toaster",
                         Description =
                             "Ensure Appliance is Cool. Damaged Heating Element will not prevent Recycling. Take to nearest Recycling centre",
                         IsRecyclable = true,
@@ -225,7 +226,7 @@ namespace GroupProject.Services
                 {
                     item2 = new Item
                     {
-                        ItemName = "Old Smartphone",
+                        ItemName = "Smartphone",
                         Description =
                             "If there is any obvious battery damage, do not attempt to power on or plug device in. Contact recycling centre and disclose any damage and follow advice.",
                         IsRecyclable = true,
@@ -242,7 +243,7 @@ namespace GroupProject.Services
                 {
                     item3 = new Item
                     {
-                        ItemName = "HP Laptop",
+                        ItemName = "Laptop",
                         Description =
                             "If battery can be removed safely, please do so. Then take to Recycling Centre of WEEE Collection point to be recycled",
                         IsRecyclable = true,
@@ -259,7 +260,7 @@ namespace GroupProject.Services
                 {
                     item4 = new Item
                     {
-                        ItemName = "Dell Computer",
+                        ItemName = "Desktop Computer",
                         Description =
                             "Do not dispose in house bins. Take to Electronics Recycling Centre or WEEE Collection Point ",
                         IsRecyclable = true,
@@ -293,7 +294,7 @@ namespace GroupProject.Services
                 {
                     item6 = new Item
                     {
-                        ItemName = "Samsung Smart Fridge",
+                        ItemName = "Smart Fridge",
                         Description =
                             "Only to be Recycled at Authorized Centres, Retailers or Take-back services. Check with Manufacturer or Local Recycling centres for adivce.",
                         IsRecyclable = false,

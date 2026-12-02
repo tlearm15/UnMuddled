@@ -29,8 +29,8 @@ public class ItemController : Controller
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            var term = searchTerm.Trim();
-            items = items.Where(i => i.ItemName.Contains(term) || i.Description.Contains(term));
+            var term = searchTerm.ToLower().Trim();
+            items = items.Where(i => i.ItemName.ToLower().Contains(term) || i.Description.ToLower().Contains(term));
         }
 
         if (categoryId.HasValue)
@@ -49,7 +49,8 @@ public class ItemController : Controller
         }
 
         var itemList = await items
-            .OrderBy(i => i.ItemName)
+            .OrderBy(i =>
+                i.ItemName.ToLower()) // TL - Sorts items as lower case so casing does not matter for alphabetical sorting
             .ToListAsync();
 
         ViewBag.Categories = new SelectList(
@@ -91,10 +92,10 @@ public class ItemController : Controller
             _context.Categories.OrderBy(c => c.CategoryName).ToList(),
             nameof(Category.CategoryID),
             nameof(Category.CategoryName));
-        
+
         //JM - Populates the RoomTag dropdown list with the values from the RoomTag enum
         ViewBag.RoomTags = new SelectList(Enum.GetValues<RoomTag>());
-        
+
         //JM - Populates DisposalLocations dropdown list with the values from the DisposalLocation table
         // The DisplayText is formatted to show the LocationName followed by the address details for the dropdown.
         // Multiple locations can be selected
@@ -128,7 +129,7 @@ public class ItemController : Controller
 
             //JM - Populates the RoomTag dropdown list with the values from the RoomTag enum and selects the current value of item.RoomTag
             ViewBag.RoomTags = new SelectList(Enum.GetValues<RoomTag>(), item.RoomTag);
-            
+
             //JM - Populates the DisposalLocations dropdown list with the values from the DisposalLocation table and selects the current value of item.DisposalID
             // The DisplayText is formatted to show the LocationName followed by the address details for the dropdown.
             // Multiple locations can be selected
@@ -147,11 +148,11 @@ public class ItemController : Controller
                 selectedDisposalIds);
             return View(item);
         }
-        
+
         //JM - Link the selected disposal locations to the item by creating ItemDisposal objects and adding them to the ItemDisposals collection of the item
         //length > 0 check ensures that the array is not empty before iterating through it
         if (selectedDisposalIds != null && selectedDisposalIds.Length > 0)
-        //if (selectedDisposalIds is { Length: > 0 })
+            //if (selectedDisposalIds is { Length: > 0 })
         {
             foreach (var disposalId in selectedDisposalIds)
             {
