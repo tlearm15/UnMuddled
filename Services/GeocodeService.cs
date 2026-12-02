@@ -60,7 +60,7 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
     /// including the outward and inward codes, and allows for optional whitespace between them.
     /// </summary>
     private static readonly Regex FullUkPostcodeRegex = new(
-        @"^(?:(?:[A-PR-UWYZ][0-9]{1,2}|[A-PR-UWYZ][A-HK-Y][0-9]{1,2}|[A-PR-UWYZ][0-9][A-HJKSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRV-Y])\s?[0-9][ABD-HJLNP-UW-Z]{2}|GIR 0AA)$",
+        @"^(?:(?:[A-PR-UWYZ][0-9]{1,2}|[A-PR-UWYZ][A-HK-Y][0-9]{1,2}|[A-PR-UWYZ][0-9][A-HJKSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRV-Y])\s?[0-9][ABD-HJLNP-UW-Z]{2}|GIR\s?0AA)$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled
         // TimeSpan.FromMilliseconds(100)
     );
