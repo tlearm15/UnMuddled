@@ -183,6 +183,9 @@ namespace GroupProject.Migrations
                     b.Property<int?>("ItemID")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ItemID1")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ItemName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -211,6 +214,8 @@ namespace GroupProject.Migrations
                     b.HasIndex("CategoryID");
 
                     b.HasIndex("ItemID");
+
+                    b.HasIndex("ItemID1");
 
                     b.HasIndex("UserID");
 
@@ -548,9 +553,14 @@ namespace GroupProject.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("GroupProject.Models.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemID")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("GroupProject.Models.Item", "Item")
                         .WithMany("Requests")
-                        .HasForeignKey("ItemID");
+                        .HasForeignKey("ItemID1");
 
                     b.HasOne("GroupProject.Models.User", "User")
                         .WithMany("Requests")
