@@ -1,5 +1,6 @@
 
-# UnMuddled
+<img src="wwwroot/images/logo_full.png" alt="UnMuddled" height="128">
+
 *"Recycling Shouldn't be a Muddle*"
 
 UnMuddled is Group 11's project for the Year 3 Group Project Module
