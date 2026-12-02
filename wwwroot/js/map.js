@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const value = searchInput?.value.trim().replace(/\s+/g, ' ') || '';
             if (searchInput) searchInput.value = value;
-
+            
             const hasValidCurrentLocation =
                 useCurrentCheckbox?.checked &&
                 isValidCoordinate(
@@ -398,23 +398,29 @@ document.addEventListener('DOMContentLoaded', function () {
                 searchInput?.focus();
                 return;
             }
+            
 
             if (hasValidCurrentLocation) {
                 return;
             }
 
+            // JM: Clear stale GPS coordinates 
+            if (latInput) latInput.value = '';
+            if (lngInput) lngInput.value = '';
+            
             const normalizedPostcode = value.toUpperCase();
 
+            
             const validTown =
-                /^[A-Za-zÀ-ÿ]+(?:[ .'\u2019-][A-Za-zÀ-ÿ]+)*$/.test(value) &&
+                /^[A-Za-zÀ-ÿ]+(?:[ .,'\u2019-][A-Za-zÀ-ÿ]+)*$/.test(value) &&
                 (value.match(/[A-Za-zÀ-ÿ]/g) || []).length >= 2;
 
+            // FIX: Issue when user typed in G1, it doesn't display results just says "Please enter a valid town or postcode." 
             const validPostcode =
-                /^(?:GIR 0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})$/.test(normalizedPostcode);
+                /^(?:GIR\s?0AA|(?:[A-PR-UWYZ][0-9]{1,2}|[A-PR-UWYZ][A-HK-Y][0-9]{1,2}|[A-PR-UWYZ][0-9][A-HJKSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRV-Y])(?:\s?[0-9][ABD-HJLNP-UW-Z]{2})?)$/.test(normalizedPostcode);
 
-            const validInput = validTown || validPostcode;
-
-            if (!validInput) {
+            // JM: if neither town nor postcode is valid, prevent form submission and show notice
+            if (!validTown && !validPostcode) {
                 event.preventDefault();
                 showMapNotice('Please enter a valid town or postcode.');
                 searchInput.focus();

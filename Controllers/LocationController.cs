@@ -1,4 +1,5 @@
 ﻿using GroupProject.Models;
+using GroupProject.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GroupProject.ViewModels;
@@ -13,12 +14,16 @@ namespace GroupProject.Controllers
         //DMQ - making the dbcontext a read-only property
         private readonly UnMuddledDbContext _dbContext;
         //private readonly UserManager<User> _userManager;
+        // JM: Geocode service for converting location strings to coordinates
+        private readonly IGeocodeService _geocodeService;
 
         //DMQ - Dependency Injection for the database context
-        public LocationController(UnMuddledDbContext dbContext)
+        // JM: Dependency Injection for the geocode service
+        public LocationController(UnMuddledDbContext dbContext, IGeocodeService geocodeService)
         {
             _dbContext = dbContext;
             //_userManager = _userManager;
+            _geocodeService = geocodeService;
         }
 
         /// <summary>
@@ -93,18 +98,68 @@ namespace GroupProject.Controllers
                     locationsQuery, 
                     (double)model.Latitude.Value, 
                     (double)model.Longitude.Value);
+                model.HasSearched = true;
             }
+            
             // JM: Otherwise checks user searched by entering town or postcode
             else if (!string.IsNullOrWhiteSpace(model.LocationSearch))
             {
-                //JM: Pass locationsQuery to helper method to find locations with town name or postcode
-                model.Locations = await GetLocationsBySearchAsync(
-                    locationsQuery, 
-                    model.LocationSearch);
+                //JM FIX: Add validation for postcode or town input AND find locations by coordinates instead of just searching by town/postcode string.
+                try
+                { 
+                    // JM: Pass user input to geocode service to get coordinates
+                    var coordinates = await _geocodeService.GeocodeLocationAsync(model.LocationSearch);
+
+                    // JM: If coordinates were found, pass them to helper method to find nearest recycling locations
+                    if (coordinates.HasValue)
+                    {
+                        model.Locations = await GetLocationsByCoordinatesAsync(
+                            locationsQuery,
+                            coordinates.Value.Latitude,
+                            coordinates.Value.Longitude);
+                        model.HasSearched = true;
+                    }
+                    else // JM: If no coordinates were found, return error message to user
+                    {
+                        ModelState.AddModelError( string.Empty,
+                            $"We couldn't locate recycling locations for \"{model.LocationSearch}\". Please enter a valid UK town or postcode.");
+                        model.Items = await GetItemsListAsync();
+                        return View(model);
+                    }
+                }
+                // JM: Catch exceptions from geocode service and return error message to user.
+                catch(Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                {
+                    ModelState.AddModelError(string.Empty, 
+                        "An error occurred while trying to find the location. Please try again.");
+                    model.Items = await GetItemsListAsync();
+                    return View(model);
+                }
+                
+                // //JM: Pass locationsQuery to helper method to find locations with town name or postcode
+                // model.Locations = await GetLocationsBySearchAsync(
+                //     locationsQuery, 
+                //     model.LocationSearch);
             }
             else //JM: If user didn't select a location, return an error message
             {
-                ModelState.AddModelError("", "Please enter a location or share your location.");
+                ModelState.AddModelError(string.Empty, "Please enter a location or share your location.");
+                model.Items = await GetItemsListAsync();
+                return View(model);
+            }
+
+            //JM: If no locations were found but GPS, Postcode or Location is valid, return an error message
+            if (model.Locations.Count == 0)
+            {
+                // JM: If user didn't enter a location, use "your current location" in the error message, otherwise use the entered location
+                string locationSearched = string.IsNullOrWhiteSpace(model.LocationSearch)
+                    ? "your current location"
+                    : $"\"{model.LocationSearch}\"";
+                
+                ModelState.AddModelError(string.Empty,
+                    $"No recycling locations accepting {model.ItemName} were found within 50 miles of {locationSearched}.");
+                model.Items = await GetItemsListAsync();
+                return View(model);
             }
             
             //JM: reload items list dropdown
@@ -187,32 +242,32 @@ namespace GroupProject.Controllers
         }
 
         // JM:
-        /// <summary>
-        /// Searches location of nearest recycling locations by the beginning of the postcode or town
-        /// </summary>
-        /// <param name="query">Query of recycling locations accepting the selected item</param>
-        /// <param name="searchLocation"> The town or postcode the user entered</param>
-        /// <returns>Up to 20 Disposal locations ordered alphabetically</returns>
-        private async Task<List<DisposalLocation>> GetLocationsBySearchAsync(IQueryable<DisposalLocation> query, string searchLocation)
-        {
-            //prevent wildcard injection
-            string searchEscape = searchLocation.Trim()
-                .Replace(@"\", @"\\")
-                .Replace("%", @"\%")
-                .Replace("_", @"\_");
-            
-            string search = $"{searchEscape.ToUpperInvariant()}%";
-
-            // Return 20 max nearby recycling locations
-            return await query
-                .Where(d => EF.Functions.Like(d.Postcode.ToUpper(), search, @"\") ||
-                            EF.Functions.Like(d.Town.ToUpper(), search, @"\"))
-                .OrderBy(d => d.Town) // JM: Might change to  nearest location in future updates
-                .ThenBy(d => d.LocationName)
-                .ThenBy(d => d.DisposalID)
-                .Take(20)
-                .ToListAsync();
-        }
+        // /// <summary>
+        // /// Searches location of nearest recycling locations by the beginning of the postcode or town
+        // /// </summary>
+        // /// <param name="query">Query of recycling locations accepting the selected item</param>
+        // /// <param name="searchLocation"> The town or postcode the user entered</param>
+        // /// <returns>Up to 20 Disposal locations ordered alphabetically</returns>
+        // private async Task<List<DisposalLocation>> GetLocationsBySearchAsync(IQueryable<DisposalLocation> query, string searchLocation)
+        // {
+        //     //prevent wildcard injection
+        //     string searchEscape = searchLocation.Trim()
+        //         .Replace(@"\", @"\\")
+        //         .Replace("%", @"\%")
+        //         .Replace("_", @"\_");
+        //     
+        //     string search = $"{searchEscape.ToUpperInvariant()}%";
+        //
+        //     // Return 20 max nearby recycling locations
+        //     return await query
+        //         .Where(d => EF.Functions.Like(d.Postcode.ToUpper(), search, @"\") ||
+        //                     EF.Functions.Like(d.Town.ToUpper(), search, @"\"))
+        //         .OrderBy(d => d.Town) // JM: Might change to  nearest location in future updates
+        //         .ThenBy(d => d.LocationName)
+        //         .ThenBy(d => d.DisposalID)
+        //         .Take(20)
+        //         .ToListAsync();
+        // }
         
         
         
