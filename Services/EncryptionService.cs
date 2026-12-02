@@ -114,7 +114,6 @@ public class EncryptionService : IEncryptionService
         const string message = "This is a test";
         var key = RandomNumberGenerator.GetBytes( 32 ); // 256-bit key
         var secret = Encrypt(message, key);
-        Console.WriteLine($"Encrypted text: {secret}");
 
         if( Decrypt(secret, key) != message ) 
             return false;
