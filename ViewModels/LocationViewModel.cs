@@ -26,7 +26,9 @@ public class LocationViewModel
     public decimal? Longitude { get; set; }
 
     // --- jm: Dropdowns & Results ---
+    public bool HasSearched { get; set; } // jm: flag to indicate if the user has performed a search
     public IEnumerable<SelectListItem> Items { get; set; } = new List<SelectListItem>(); // jm: dropdown list of items user can select
     public List<DisposalLocation> Locations { get; set; } = []; // jm: results of nearby locations found by the search
     public string? ItemName { get; set; }
+    
 }
