@@ -181,6 +181,8 @@ public class GeocodeService(HttpClient httpClient) : IGeocodeService
             return null;
         }
         
+        response.EnsureSuccessStatusCode();
+        
         // jm: results from Nominatim API are returned as a JSON array, so we read the response content and deserialize it into a list of NominatimResult objects
         var results = await response.Content.ReadFromJsonAsync<List<NominatimResult>>(cancellationToken: cancellationToken);
         
