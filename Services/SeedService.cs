@@ -204,7 +204,7 @@ namespace GroupProject.Services
                     item11 = null,
                     item12 = null;
 
-                bool item1Exists = await context.Items.AnyAsync(i => i.ItemName == "Broken Toaster");
+                bool item1Exists = await context.Items.AnyAsync(i => i.ItemName == "Toaster");
                 if (!item1Exists)
                 {
                     item1 = new Item
@@ -221,7 +221,7 @@ namespace GroupProject.Services
                     context.ItemDisposals.Add(new ItemDisposal { Item = item1, DisposalID = locCentral.DisposalID });
                 }
 
-                bool item2Exists = await context.Items.AnyAsync(i => i.ItemName == "Old Smartphone");
+                bool item2Exists = await context.Items.AnyAsync(i => i.ItemName == "Smartphone");
                 if (!item2Exists)
                 {
                     item2 = new Item
@@ -238,7 +238,7 @@ namespace GroupProject.Services
                     context.ItemDisposals.Add(new ItemDisposal { Item = item2, DisposalID = locCentral.DisposalID });
                 }
 
-                bool item3Exists = await context.Items.AnyAsync(i => i.ItemName == "HP Laptop");
+                bool item3Exists = await context.Items.AnyAsync(i => i.ItemName == "Laptop");
                 if (!item3Exists)
                 {
                     item3 = new Item
@@ -255,7 +255,7 @@ namespace GroupProject.Services
                     context.ItemDisposals.Add(new ItemDisposal { Item = item3, DisposalID = locCentral.DisposalID });
                 }
 
-                bool item4Exists = await context.Items.AnyAsync(i => i.ItemName == "Dell Computer");
+                bool item4Exists = await context.Items.AnyAsync(i => i.ItemName == "Desktop Computer");
                 if (!item4Exists)
                 {
                     item4 = new Item
@@ -289,7 +289,7 @@ namespace GroupProject.Services
                     context.ItemDisposals.Add(new ItemDisposal { Item = item5, DisposalID = locCentral.DisposalID });
                 }
 
-                bool item6Exists = await context.Items.AnyAsync(i => i.ItemName == "Samsung Smart Fridge");
+                bool item6Exists = await context.Items.AnyAsync(i => i.ItemName == "Smart Fridge");
                 if (!item6Exists)
                 {
                     item6 = new Item
@@ -491,12 +491,12 @@ namespace GroupProject.Services
 
                 var seedImageMap = new Dictionary<string, int>
                 {
-                    { "Broken Toaster", 1 },
-                    { "Old Smartphone", 2 },
-                    { "HP Laptop", 3 },
-                    { "Dell Computer", 4 },
+                    { "Toaster", 1 },
+                    { "Smartphone", 2 },
+                    { "Laptop", 3 },
+                    { "Desktop Computer", 4 },
                     { "IPhone Duo", 5 },
-                    { "Samsung Smart Fridge", 6 },
+                    { "Smart Fridge", 6 },
                     { "Smoke Detector", 7 },
                     { "LCD Television", 8 },
                     { "DvD Player", 9 },
