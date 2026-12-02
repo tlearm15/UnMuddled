@@ -30,121 +30,200 @@
     </div>
 </div>
 
+
 @*m view toggle buttons for switching between card view and list view *@
-<div class="container-fluid mt-4 px-0" style="max-width: 1200px; margin: 0 auto;">
-    <div class="d-flex justify-content-end align-items-center gap-2 px-3">
-        <button type="button" id="btnCardView" class="btnpurple px-3" onclick="toggleCatalogueView('card')">
-            Card View
-        </button>
-        <button type="button" id="btnListView" class="btnpurple-transparent px-3" onclick="toggleCatalogueView('list')">
-            List View
-        </button>
+<div class="container-fluid mt-2 px-0">
+    <div class="d-flex flex-column flex-lg-row align-items-center align-items-lg-end justify-content-between gap-3 px-3 px-xl-0"
+         style="max-width: 1200px; margin: 0 auto;">
+        <div class="flex-grow-1" style="width: 80%;">
+            @* jm: text search input to filter items by name *@
+            <label for="searchTerm" class="col-form-label fw-bold">How to Recycle</label>
+            <input type="text"
+                   id="searchTerm"
+                   class="form-control"
+                   value="@ViewData["SearchTerm"]"
+                   placeholder="Search by item name or description...">
+            </input>
+        </div>
+        <div class="d-flex flex-column flex-lg-row align-items-center gap-2">
+            <div class="d-flex justify-content-center gap-2">
+                <button type="button" id="btnCardView" class="btnpurple"
+                        onclick="toggleCatalogueView('card')">Card View</button>
+                <button type="button" id="btnListView" class="btnpurple-transparent"
+                        onclick="toggleCatalogueView('list')">List View</button>
+            </div>
+        </div>
+        <div class="d-lg-none flex-wrap align-items-center justify-content-center justify-content-lg-end mb-0">
+            <button class="btn btn-light" style="border-color: #382B38;"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#filterCollapse"
+                    aria-expanded="false"
+                    aria-controls="filterCollapse">
+                Filters
+            </button>
+        </div>
     </div>
 </div>
 
 @*m main item container displaying all items *@
 <div class="container-fluid mt-2 px-0">
+    <div class="row g-0 g-lg-4 px-3 px-xl-0" style="max-width: 1200px; margin: 0 auto;">
+        
+        @* jm: aside column for filter controls, collapsible on small screens and always visible on large screens *@
+        <aside class="col-12 col-lg-3">
+            <div class="collapse d-lg-block" id="filterCollapse">
+                <div class="cardpurple shadow-sm p-3">
+                    <h6 class="fw-bold mb-3">Filter Items</h6>
 
-    @*m card view*@
-    <div id="cardViewContainer" class="row justify-content-center g-4" style="margin: 20px auto; width: 100%; max-width: 1200px;">
-        @if (Model == null || !Model.Any())
-        {
-            <div class="col-12 text-center mt-5">
-                <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
-            </div>
-        }
-        else
-        {
-            foreach (var item in Model)
-            {
-                var firstImage = item.Images?.FirstOrDefault(img => img.IsPrimary)
-                ?? item.Images?.FirstOrDefault();
-
-                <div class="col-lg-4 col-md-6 mb-3">
-
-                    <div class="item-card" style="width:300px;">
-
-                        <h4 class="item-card-title text-center">@item.ItemName</h4>
-
-                        <div class="item-card-img-box text-center">
-                            @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageURL))
-                            {
-                                <img src="@firstImage.ImageURL" alt="@item.ItemName" class="img-fluid"
-                                     style="width: 100%; height: 100%; object-fit: cover;" />
-                            }
-                            else
-                            {
-                                <span class="tinytextgreen text-muted">Sorry, No Image Available</span>
-                            }
-                        </div>
-
-                        @*m item description *@
-                        @*                         <p class="card-text small text-center text-dark flex-grow-1 mb-3">
-                           @(string.IsNullOrEmpty(item.Description) ? "E-waste item registered for recycling." : item.Description)</p> *@
-
-                        @*m room tag and category pill badges using custom css containers *@
-                        <div class="item-tags-container mt-auto pt-2 mb-2 justify-content-center gap-2">
-
-                            <span class="item-tag">
-                                @item.RoomTag
-                            </span>
-
-                            <span class="item-tag">
-                                @(item.Category?.CategoryName ?? "General")
-                            </span>
-
-                        </div>
-
-                        @*m details action button *@
-                        <a asp-action="Details" asp-route-id="@item.ItemID" class="btn btnpurple btn-sm fw-bold w-100 mt-2 py-2 text-decoration-none text-center">View Details</a>
-
+                    <!-- Category Filter -->
+                    <div class="mb-3">
+                        <label for="categoryFilter" class="form-label small fw-semibold">Category</label>
+                        <select id="categoryFilter" class="form-select" asp-items="ViewBag.Categories">
+                            <option value="">All Categories</option>
+                        </select>
                     </div>
 
+                    <!-- Room Tag Filter -->
+                    <div class="mb-3">
+                        <label for="roomTagFilter" class="form-label small fw-semibold">Room Tag</label>
+                        <select id="roomTagFilter" class="form-select" asp-items="Html.GetEnumSelectList<RoomTag>()">
+                            <option value="">All Rooms</option>
+                        </select>
+                    </div>
+
+                    @* jm: reset filters button to clear all applied filters and search term *@
+                    <button type="button" id="resetFiltersBtn" class="btnpurple w-100 text-white">
+                        Reset Filters
+                    </button>
                 </div>
-            }
-        }
-
-    </div>
-
-    @*m list view *@
-    <div id="listViewContainer" class="d-none" style="margin: 20px auto; width: 100%; max-width: 1200px; padding: 0 15px;">
-        @if (Model == null || !Model.Any())
-        {
-            <div class="text-center mt-5">
-                <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
             </div>
-        }
-        else
-        {
-            <div class="list-group gap-2">
-                @foreach (var item in Model)
+        </aside>
+
+        <div class="col-12 col-lg-9">
+
+            @*m card view*@
+            <div id="cardViewContainer" class="row justify-content-center g-4" style="margin: 0 auto 20px auto; width: 100%; max-width: 1200px;">
+                @if (Model == null || !Model.Any())
                 {
-                    <div class="item-card d-flex flex-column flex-md-row align-items-md-center justify-content-between p-3 w-100">
+                    <div class="col-12 text-center mt-3">
+                        <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        var firstImage = item.Images?.FirstOrDefault(img => img.IsPrimary)
+                                         ?? item.Images?.FirstOrDefault();
 
-                        <div class="mb-2 mb-md-0">
-                            <h5 class="item-card-title mb-0">@item.ItemName</h5>
+                        <div class="col-md-6 col-xl-4 item-filterable "
+                             @* --- jm data attributes for item filtering --- *@
+                             @* jm search data attribute for filtering items by name and description *@
+                             data-search="@($"{item.ItemName} {item.Description}".ToLowerInvariant())"
+                             @* jm filter data attributes for filtering by category and room tag *@
+                             data-category="@item.CategoryID"
+                             data-roomtag="@((int)item.RoomTag)">
+
+                            <div class="item-card w-100 h-100">
+                                <h4 class="item-card-title text-center">@item.ItemName</h4>
+                                <div class="item-card-img-box text-center">
+                                    @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageURL))
+                                    {
+                                        <img src="@firstImage.ImageURL" alt="@item.ItemName" class="img-fluid"
+                                             style="width: 100%; height: 100%; object-fit: cover;"/>
+                                    }
+                                    else
+                                    {
+                                        <span class="tinytextgreen text-muted">Sorry, No Image Available</span>
+                                    }
+                                </div>
+
+                                @*m item description *@
+                                @*                         <p class="card-text small text-center text-dark flex-grow-1 mb-3">
+                           @(string.IsNullOrEmpty(item.Description) ? "E-waste item registered for recycling." : item.Description)</p> *@
+
+                                @*m room tag and category pill badges using custom css containers *@
+                                <div class="item-tags-container mt-auto pt-2 mb-2 justify-content-center gap-2">
+
+                                    <span class="item-tag">
+                                        @item.RoomTag
+                                    </span>
+
+                                    <span class="item-tag">
+                                        @(item.Category?.CategoryName ?? "General")
+                                    </span>
+
+                                </div>
+
+                                @*m details action button *@
+                                <a asp-action="Details" asp-route-id="@item.ItemID" class="btn btnpurple btn-sm fw-bold w-100 mt-2 py-2 text-decoration-none text-center">View Details</a>
+
+                            </div>
+
                         </div>
+                    }
 
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span class="item-tag">
-                                @item.RoomTag
-                            </span>
-                            <span class="item-tag">
-                                @(item.Category?.CategoryName ?? "General")
-                            </span>
-                            <a asp-action="Details" asp-route-id="@item.ItemID" class="btn btnpurple btn-sm fw-bold px-3 py-1 text-decoration-none ms-md-2">View Details</a>
-                        </div>
-
+                    <div id="emptyState" class="col-12 text-center mt-5 d-none">
+                        <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
                     </div>
                 }
             </div>
-        }
-    </div>
 
+
+
+            @*m list view *@
+            <div id="listViewContainer" class="d-none" style="margin: 20px auto; width: 100%; max-width: 1200px; padding: 0 15px;">
+                @if (Model == null || !Model.Any())
+                {
+                    <div class="text-center mt-5">
+                        <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group gap-2">
+                        @foreach (var item in Model)
+                        {
+                            <div class="item-card d-flex flex-column flex-md-row align-items-md-center justify-content-between p-3 w-100 item-filterable"
+                                 @* --- jm data attributes for item filtering --- *@
+                                 @* jm search data attribute for filtering items by name and description *@
+                                 data-search="@($"{item.ItemName} {item.Description}".ToLowerInvariant())"
+                                @* jm filter data attributes for filtering by category and room tag *@
+                                data-category="@item.CategoryID"
+                                data-roomtag="@((int)item.RoomTag)">
+                                
+                                <div class="mb-2 mb-md-0">
+                                    <h5 class="item-card-title mb-0">@item.ItemName</h5>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="item-tag">
+                                        @item.RoomTag
+                                    </span>
+                                    <span class="item-tag">
+                                        @(item.Category?.CategoryName ?? "General")
+                                    </span>
+                                    <a asp-action="Details" asp-route-id="@item.ItemID" class="btn btnpurple btn-sm fw-bold px-3 py-1 text-decoration-none ms-md-2">View Details</a>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+
+
+                    <div id="emptyState" class="col-12 text-center mt-5 d-none">
+                        <p class="text-muted fs-5">We are sorry, we couldn't find any items.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
 
-@*m javascript for switcjng bweetween lsit view and card view *@
+
 <script>
+    @*m javascript for switcjng bweetween lsit view and card view *@
     function toggleCatalogueView(viewType) {
         const cardContainer = document.getElementById('cardViewContainer');
         const listContainer = document.getElementById('listViewContainer');
@@ -169,4 +248,126 @@
             btnList.classList.add('btnpurple-transparent');
         }
     }
+
+    @* ---- jm javascript for filtering items ---- *@
+
+    // jm
+    /// <summary>
+    /// Updates the visibility of a given item based on its data attributes for search, category, room, and recyclable filters.
+    /// </summary>
+    /// <param name="item">The item to update.</param>
+    function updateVisibility(item) {
+        const shouldHide =
+            item.dataset.hideSearch === 'true' ||
+            item.dataset.hideCategory === 'true' ||
+            item.dataset.hideRoom === 'true' ||
+            item.dataset.hideRecyclable === 'true';
+
+        item.classList.toggle('d-none', shouldHide);
+    }
+    
+    //jm
+    /// <summary>
+    /// Updates the visibility of the empty state based on the number of visible items.
+    /// </summary>
+    function UpdateEmptyState(){
+        const emptyState = document.getElementById('emptyState');
+        if (!emptyState) return; // jm: exit if empty state element is not found
+
+        // jm: count the number of visible items in the card view container & toggles empty state visibility based on num of visible items
+        const visibleCards = document.querySelectorAll('#cardViewContainer .item-filterable:not(.d-none)');
+        emptyState.classList.toggle('d-none', visibleCards.length > 0);
+    }
+    
+    //jm
+    /// <summary>
+    /// Filters items based on the search term entered in the search input.
+    /// </summary>
+    function filterBySearch() {
+        const term = document.getElementById('searchTerm').value.trim().toLowerCase();
+        
+        // jm: loop through all filterable items and update their visibility based on the search term
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            const text = item.dataset.search || '';
+            item.dataset.hideSearch = (term && !text.includes(term)) ? 'true' : 'false';
+            updateVisibility(item); 
+        });
+        UpdateEmptyState(); 
+    }
+    
+    /// <summary>
+    /// Filters items based on the selected category from the category filter dropdown.
+    /// </summary>
+    function filterByCategory() {
+        const categoryId = document.getElementById('categoryFilter').value;
+        
+        // jm: loop through all filterable items and update their visibility based on the selected category
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            item.dataset.hideCategory = (categoryId && item.dataset.category !== categoryId) ? 'true' : 'false';
+            updateVisibility(item); 
+        });
+        UpdateEmptyState(); 
+    }
+    
+    /// <summary>
+    /// Filters items based on the selected room tag from the room tag filter dropdown.
+    /// </summary>
+    function filterByRoom() {
+        const roomTag = document.getElementById('roomTagFilter').value;
+        
+        // jm: loop through all filterable items and update their visibility based on the selected room tag
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            item.dataset.hideRoom = (roomTag && item.dataset.roomtag !== roomTag) ? 'true' : 'false';
+            updateVisibility(item); 
+        });
+        UpdateEmptyState();
+    }
+    
+    /// <summary>
+    ///  Resets all filters and search input, making all items visible again.
+    /// </summary>
+    function resetFilters() {
+        document.getElementById('searchTerm').value = '';
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('roomTagFilter').value = '';
+        
+        // jm: loop through all filterable items and reset their visibility
+        document.querySelectorAll('.item-filterable').forEach(item => {
+            item.dataset.hideSearch = 'false';
+            item.dataset.hideCategory = 'false';
+            item.dataset.hideRoom = 'false';
+            item.classList.remove('d-none');
+        });
+        
+        UpdateEmptyState();
+    }
+    
+    // jm: initialize event listeners after the DOM content is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchTerm'); // jm: search input element
+        const resetButton = document.getElementById('resetFiltersBtn'); // jm: reset button element
+        const categoryFilter = document.getElementById('categoryFilter'); // jm: category filter element
+        const roomTagFilter = document.getElementById('roomTagFilter'); // jm: room tag filter element
+        
+        searchInput?.addEventListener('input', filterBySearch); // jm: filter items on input change
+        categoryFilter?.addEventListener('change', filterByCategory); // jm: filter items on category change
+        roomTagFilter?.addEventListener('change', filterByRoom); // jm: filter
+        resetButton?.addEventListener('click', resetFilters); // jm: reset filters on button click
+
+        
+        const orginalCategory = '@(ViewData["SelectedCategoryId"]?.ToString() ?? "")'; // jm: get the original category 
+        // jm: if original category exists, set the category filter value and apply the filter
+        if (orginalCategory && categoryFilter) {
+            categoryFilter.value = orginalCategory;
+            filterByCategory();
+        }
+        // jm: if original room tag exists, set the room tag filter value and apply the filter
+        const originalRoomTag = '@(ViewData["SelectedRoomTag"] != null ? Convert.ToInt32(ViewData["SelectedRoomTag"]).ToString() : "")'; // jm: get the original room tag
+        if (originalRoomTag && roomTagFilter) {
+            roomTagFilter.value = originalRoomTag;
+            filterByRoom();
+        }
+        
+        if (searchInput?.value) filterBySearch(); // jm: apply initial filter if search input has a value
+    });
 </script>
