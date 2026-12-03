@@ -82,43 +82,68 @@
 
         @if (displayItems.Any())
         {
-            <div style="display: flex; justify-content: space-around; align-items: center; width: 100%; max-width: 950px; margin: 20px auto; flex-wrap: wrap; gap: 20px;">
-                @foreach (var item in displayItems)
+            <div
+                style="display: flex; align-items: center; justify-content: center; gap: 15px; max-width: 1050px; margin: 20px auto;">
+                @if (displayItems.Count > 3)
                 {
-                    var firstImage = item.Images?.FirstOrDefault(img => img.IsPrimary)
-                                         ?? item.Images?.FirstOrDefault();
+                    <button type="button" id="carouselPrev" class="btn btnpurple fw-bold"
+                            style="padding: 10px 15px; font-size: 1.2rem;">&#10094;
+                    </button>
+                }
 
-                    <div class="item-card">
-                        <h4 class="item-card-title">@item.ItemName</h4>
+                <div id="carouselTrack"
+                     style="display: flex; justify-content: space-around; align-items: center; width: 100%; max-width: 950px; margin: 20px auto; flex-wrap: wrap; gap: 20px;">
+                    @foreach (var item in displayItems)
+                    {
+                        var firstImage = item.Images?.FirstOrDefault(img => img.IsPrimary)
+                                             ?? item.Images?.FirstOrDefault();
 
-                        <div class="item-card-img-box">
-                            @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageURL))
-                            //m if the items first image isnt null then display
-                            {
-                                <img src="@firstImage.ImageURL" class="item-card-img" alt="@item.ItemName"
-                                     style="width: 100%; height: 100%; object-fit: cover;"/>
-                            }
-                            else
+                        <div class="item-card carousel-slide">
+                            <h4 class="item-card-title">@item.ItemName</h4>
+
+                            <div class="item-card-img-box">
+                                @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageURL))
+                                    //m if the items first image isnt null then display
+                                {
+                                    <img src="@firstImage.ImageURL" class="item-card-img" alt="@item.ItemName"
+                                         style="width: 100%; height: 100%; object-fit: cover;"/>
+                                }
+                                else
                                 //m if the items image is null then display text
-                            {
-                                <span class="tinytextgreen">Sorry, No Image Available</span>
-                            }
+                                {
+                                    <span class="tinytextgreen">Sorry, No Image Available</span>
+                                }
+                            </div>
+
+                            <div class="item-tags-container">
+                                <span class="item-tag">@item.RoomTag</span>
+
+                                <span class="item-tag">
+                                    @(item.Category?.CategoryName ?? "General")
+                                </span>
+                            </div>
+                            <a asp-action="Details" asp-controller="Item" asp-route-id="@item.ItemID"
+                               class="btn btnpurple btn-sm fw-bold w-100 mt-2 py-2 text-decoration-none text-center">
+                                View
+                                Details
+                            </a>
+
                         </div>
+                    }
+                </div>
 
-                        <div class="item-tags-container">
-                            <span class="item-tag">@item.RoomTag</span>
-
-                            <span class="item-tag">
-                                @(item.Category?.CategoryName ?? "General")
-                            </span>
-                        </div>
-                        <a asp-action="Details" asp-controller="Item" asp-route-id="@item.ItemID"
-                           class="btn btnpurple btn-sm fw-bold w-100 mt-2 py-2 text-decoration-none text-center">View
-                            Details</a>
-
-                    </div>
+                @if (displayItems.Count > 3)
+                {
+                    <button type="button" id="carouselNext" class="btn btnpurple fw-bold"
+                            style="padding: 10px 15px; font-size: 1.2rem;">&#10095;
+                    </button>
                 }
             </div>
+
+            @if (displayItems.Count > 3)
+            {
+                <div id="carouselIndicator" class="smalltextpurple" style="margin-top: 10px; font-weight: bold;"></div>
+            }
         }
         else
         {
@@ -133,3 +158,61 @@
     </div>
 
 </div>
+
+<script>
+    (function () {
+        const itemsPerPage = 3;
+        let currentIndex = 0;
+
+        function initAndUpdateCarousel() {
+            const slides = Array.from(document.querySelectorAll(".carousel-slide"));
+            const prevBtn = document.getElementById("carouselPrev");
+            const nextBtn = document.getElementById("carouselNext");
+            const indicator = document.getElementById("carouselIndicator");
+
+            if (!slides.length) return;
+
+            function render() {
+                slides.forEach((slide, index) => {
+                    const isVisible = index >= currentIndex && index < currentIndex + itemsPerPage;
+                    slide.classList.toggle("carousel-hidden", !isVisible);
+                });
+
+                if (indicator) {
+                    const totalPages = Math.ceil(slides.length / itemsPerPage);
+                    const currentPage = Math.floor(currentIndex / itemsPerPage) + 1;
+                    indicator.textContent = `Page ${currentPage} of ${totalPages}`;
+                }
+            }
+
+            if (prevBtn && nextBtn && slides.length > itemsPerPage && !prevBtn.dataset.bound) {
+                prevBtn.dataset.bound = "true";
+                nextBtn.dataset.bound = "true";
+
+                prevBtn.addEventListener("click", function () {
+                    currentIndex -= itemsPerPage;
+                    if (currentIndex < 0) {
+                        currentIndex = Math.floor((slides.length - 1) / itemsPerPage) * itemsPerPage;
+                    }
+                    render();
+                });
+
+                nextBtn.addEventListener("click", function () {
+                    currentIndex += itemsPerPage;
+                    if (currentIndex >= slides.length) {
+                        currentIndex = 0;
+                    }
+                    render();
+                });
+            }
+
+            render();
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initAndUpdateCarousel);
+        } else {
+            initAndUpdateCarousel();
+        }
+    })();
+</script>
