@@ -1,9 +1,9 @@
-﻿@model IEnumerable<GroupProject.Models.User>
+﻿@model IEnumerable<User>
 
 @{
     ViewData["Title"] = "Admin Dashboard";
     //m user history items passed via ViewBag or query
-    var recycledItems = ViewBag.RecycledItems as IEnumerable<GroupProject.Models.UserHistoryItem> ?? Enumerable.Empty<GroupProject.Models.UserHistoryItem>();
+    var recycledItems = ViewBag.RecycledItems as IEnumerable<UserHistoryItem> ?? Enumerable.Empty<UserHistoryItem>();
 }
 
 <link rel="stylesheet" href="~/css/M_StyleSheet.css"/>
@@ -30,7 +30,7 @@
                 <a asp-controller="Admin" asp-action="Index" class="menu-item menu-item-active">Dashboard</a>
                 <a asp-controller="Request" asp-action="ListRequests" class="menu-item">Approve Item Requests</a>
                 <a asp-controller="Item" asp-action="Create" class="menu-item">Add Items</a>
-                <a asp-controller="Item" asp-action="EditAndDelete" class="menu-item">Edit &amp; Delete Items</a>
+                @*<a asp-controller="Item" asp-action="EditAndDelete" class="menu-item">Edit &amp; Delete Items</a>*@
                 <a asp-controller="Admin" asp-action="CreateNewUser" class="menu-item">Create User Account</a>
                 <a asp-controller="Admin" asp-action="UserList" class="menu-item">See List of All User Accounts</a>
             </div>
